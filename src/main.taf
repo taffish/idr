@@ -1,2 +1,2 @@
-<taf-app:container:ghcr.io/taffish/idr:2.0.3-r1>
+<taf-app:container:ghcr.io/taffish/idr:2.0.4.2-r1>
 idr ::*ARGV*::

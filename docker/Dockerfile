@@ -1,10 +1,12 @@
-ARG PYTHON_IMAGE=python:3.11-slim-bookworm
+# Keep both stages on the same two-architecture Python index. To refresh,
+# inspect the new index, pin its digest and repeat both native builds.
+ARG PYTHON_IMAGE=python:3.11-slim-bookworm@sha256:239247b4474bd06f64928957080b8b3f0e6b889288c1d1c9cbe77ad489628254
 
 FROM ${PYTHON_IMAGE} AS builder
 
-ARG IDR_VERSION=2.0.3
-ARG IDR_COMMIT=5072772a02ea189cc3edbd7dd6578e05379aa3d1
-ARG IDR_SOURCE_SHA256=63e3be099b2deadfa8c7ccc3ab83659afe683f6a35bd41b2319c6ad58ca74de6
+ARG IDR_VERSION=2.0.4.2
+ARG IDR_COMMIT=fa44f8698fc5eea698bc3c94d3fa8554fcfe3035
+ARG IDR_SOURCE_SHA256=407f874fbe567ade139311fc005f9feddb0bd84366a54f6f5e2a100267fd6a31
 ARG PIP_VERSION=25.1.1
 ARG SETUPTOOLS_VERSION=75.8.2
 ARG WHEEL_VERSION=0.45.1
@@ -18,6 +20,8 @@ ENV PIP_DISABLE_PIP_VERSION_CHECK=1
 ENV PIP_NO_CACHE_DIR=1
 ENV PYTHONNOUSERSITE=1
 
+# The signed Debian package index can move. Recheck resolved build tools on
+# a clean rebuild. No compiler packages are copied to the runtime.
 RUN set -eux; \
     for attempt in 1 2 3 4 5; do \
       if apt-get -o Acquire::Retries=3 update \
@@ -34,6 +38,9 @@ RUN set -eux; \
     done; \
     rm -rf /var/lib/apt/lists/*
 
+# Use the published pins from PyPI on both targets. Recheck resolved wheels
+# if the index changes. A mismatched tag archive must stop the build until
+# the repository, commit and archive have been compared with the originals.
 RUN set -eux; \
     python -m venv /opt/idr-build; \
     /opt/idr-build/bin/python -m pip install \
@@ -43,7 +50,7 @@ RUN set -eux; \
       "Cython==${CYTHON_VERSION}" \
       "numpy==${NUMPY_VERSION}"; \
     curl --retry 5 --retry-delay 2 --retry-all-errors -fsSL \
-      "https://codeload.github.com/nboley/idr/tar.gz/refs/tags/${IDR_VERSION}" \
+      "https://codeload.github.com/kundajelab/idr/tar.gz/refs/tags/${IDR_VERSION}" \
       -o "/tmp/idr-${IDR_VERSION}.tar.gz"; \
     echo "${IDR_SOURCE_SHA256}  /tmp/idr-${IDR_VERSION}.tar.gz" | sha256sum -c -; \
     mkdir -p /tmp/idr-source /tmp/idr-wheels; \
@@ -87,11 +94,12 @@ RUN set -eux; \
     /opt/idr/bin/python -m pip freeze --all | sort \
       > /opt/idr/share/doc/idr/requirements.freeze.txt; \
     { \
-      printf 'upstream_repo=https://github.com/nboley/idr\n'; \
+      printf 'upstream_repo=https://github.com/kundajelab/idr\n'; \
       printf 'upstream_tag=%s\n' "${IDR_VERSION}"; \
       printf 'upstream_commit=%s\n' "${IDR_COMMIT}"; \
-      printf 'source_url=https://codeload.github.com/nboley/idr/tar.gz/refs/tags/%s\n' "${IDR_VERSION}"; \
+      printf 'source_url=https://codeload.github.com/kundajelab/idr/tar.gz/refs/tags/%s\n' "${IDR_VERSION}"; \
       printf 'source_sha256=%s\n' "${IDR_SOURCE_SHA256}"; \
+      printf 'reported_idr_version=2.0.3\n'; \
       printf 'python=3.11\n'; \
       printf 'build_only_cython=%s\n' "${CYTHON_VERSION}"; \
       printf 'numpy=%s\n' "${NUMPY_VERSION}"; \
@@ -114,8 +122,10 @@ RUN set -eux; \
 
 FROM ${PYTHON_IMAGE}
 
-ARG IDR_VERSION=2.0.3
-ARG IDR_SOURCE_SHA256=63e3be099b2deadfa8c7ccc3ab83659afe683f6a35bd41b2319c6ad58ca74de6
+ARG IDR_VERSION=2.0.4.2
+# This tag keeps __version__ = 2.0.3. Verify the installed module separately.
+ARG IDR_RUNTIME_VERSION=2.0.3
+ARG IDR_SOURCE_SHA256=407f874fbe567ade139311fc005f9feddb0bd84366a54f6f5e2a100267fd6a31
 
 ENV PATH=/opt/idr/bin:${PATH}
 ENV PYTHONNOUSERSITE=1
@@ -143,10 +153,11 @@ RUN set -eux; \
       /usr/local/bin/wheel; \
     ! command -v pip; \
     ! command -v wheel; \
-    idr --version 2>&1 | grep -Fx "IDR ${IDR_VERSION}" >/dev/null; \
+    idr --version 2>&1 | grep -Fx "IDR ${IDR_RUNTIME_VERSION}" >/dev/null; \
     idr --help 2>&1 | grep -F 'Irreproducible Discovery Rate' >/dev/null; \
     python -c 'import importlib.metadata as md; assert md.version("idr") == "2.0.3"; import idr, idr.inv_cdf, matplotlib, numpy, scipy; print("idr-runtime-ok")' \
       | grep -Fx 'idr-runtime-ok' >/dev/null; \
+    echo "c931c661e41ba6dbfd1a907b63f31f30795efc0c623ae7910580187a3c5f9f07  /opt/idr/lib/python3.11/site-packages/idr/idr.py" | sha256sum -c -; \
     echo "${IDR_SOURCE_SHA256}  /opt/idr/share/source/idr/idr-${IDR_VERSION}.tar.gz" \
       | sha256sum -c -; \
     tmp=/tmp/taf-idr-build; \
