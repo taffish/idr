@@ -1,16 +1,37 @@
-# taf-idr
+# IDR
 
-Compare two ranked peak lists with the upstream Irreproducible Discovery Rate
-(IDR) command. Package `idr 2.0.4.2-r1` uses the
-[kundajelab/idr 2.0.4.2 tag](https://github.com/kundajelab/idr/tree/2.0.4.2)
-and the image `ghcr.io/taffish/idr:2.0.4.2-r1`.
+IDR compares two ranked peak lists to measure reproducibility between experimental replicates.
 
-**Why does IDR say 2.0.3?** The tag retains `2.0.3` in
-[`idr/__init__.py`](https://github.com/kundajelab/idr/blob/2.0.4.2/idr/__init__.py).
-The CLI and the Python distribution both use that string. Check the wrapper
-version and the source record below to identify this package.
+> If you use TAFFISH in your research, please [cite the TAFFISH paper](https://doi.org/10.1093/bioinformatics/btag825).
 
-## Install and run
+**TAFFISH Tool** · `idr` · `2.0.4.2-r1` · [Upstream](https://github.com/kundajelab/idr) · [TAFFISH Hub](https://taffish.github.io/en/apps/idr/2.0.4.2-r1/)
+
+**[Installation](#installation) · [Quick Start](#quick-start) · [Usage](#usage) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**
+
+## Installation
+
+New to TAFFISH? [Install TAFFISH](https://github.com/taffish/taffish-docs/blob/main/en/quick-start.en.md#install-taffish) and prepare a supported container backend first.
+
+Container platforms: `linux/amd64`, `linux/arm64`.
+
+```sh
+taf update
+taf install idr 2.0.4.2-r1
+```
+
+## Quick Start
+
+Start in a fresh writable directory. Both example narrowPeak files are bundled with the tool.
+
+```sh
+taf-idr-v2.0.4.2-r1 -- -s /opt/idr/share/testdata/peak1_sub.narrowPeak  /opt/idr/share/testdata/peak2_sub.narrowPeak -o tiny.txt
+```
+
+Check that `tiny.txt` contains result rows. The small example tests the software only.
+
+## Usage
+
+### Install and run
 
 ```sh
 taf install idr
@@ -58,7 +79,17 @@ with the intended arguments first. When preparing a wrapper argument vector
 programmatically, apply POSIX shell quoting to individual path tokens before
 passing that vector. Do not interpolate untrusted shell text.
 
-## Inputs and matching
+### TAFFISH help
+
+```sh
+taf-idr-v2.0.4.2-r1 --help
+```
+
+See [this release on TAFFISH Hub](https://taffish.github.io/en/apps/idr/2.0.4.2-r1/) for the original help and, where available, structured guides, parameters and command previews.
+
+## Inputs and Outputs
+
+### Inputs and matching
 
 Supply exactly two files with `-s` or `--samples`. Use a consistent input
 format, including any oracle list (`-p` or `--peak-list`). A filename ending in
@@ -104,7 +135,7 @@ The following behaviors come from the
   missing matches for placeholder positions and zero scores. Avoid combining
   unmatched peaks with `--use-old-output-format`, which can also fail.
 
-## Outputs and file safety
+### Outputs and file safety
 
 **Back up inputs and reserve separate new paths for every output.** The
 default table is `idrValues.txt`. `-o -` writes a file named `-`. Leave logs on
@@ -150,7 +181,27 @@ Check the exit status, log, row count and fields. Verify chunk checksums
   non-root cache is unwritable, check that its fallback under `/tmp` is
   writable and that the requested PNGs were produced.
 
-## Runtime and verification
+## Technical Details
+
+Release: [v2.0.4.2-r1](https://github.com/taffish/idr/tree/v2.0.4.2-r1) · [Package manifest](https://github.com/taffish/idr/blob/76e25938bde6419ddf7c411f77bca8854564f00d/taffish.toml) · Image: `ghcr.io/taffish/idr:2.0.4.2-r1`
+
+<details>
+<summary>Package overview</summary>
+
+Compare two ranked peak lists with the upstream Irreproducible Discovery Rate
+(IDR) command. Package `idr 2.0.4.2-r1` uses the
+[kundajelab/idr 2.0.4.2 tag](https://github.com/kundajelab/idr/tree/2.0.4.2)
+and the image `ghcr.io/taffish/idr:2.0.4.2-r1`.
+
+**Why does IDR say 2.0.3?** The tag retains `2.0.3` in
+[`idr/__init__.py`](https://github.com/kundajelab/idr/blob/2.0.4.2/idr/__init__.py).
+The CLI and the Python distribution both use that string. Check the wrapper
+version and the source record below to identify this package.
+
+</details>
+
+<details>
+<summary>Runtime and verification</summary>
 
 | Native platform | Engines exercised with this candidate |
 | --- | --- |
@@ -174,7 +225,15 @@ dependencies outside the CLI. Build-only Cython 0.29.37 regenerates the
 excludes pip, the build tools, dependency test trees and static libraries
 under the virtual environment.
 
-## Source and attribution
+</details>
+
+## License and Citation
+
+TAFFISH packaging: `Apache-2.0`.
+
+Upstream license information: GPL-2.0.
+
+### Source and attribution
 
 - [Tagged archive](https://codeload.github.com/kundajelab/idr/tar.gz/refs/tags/2.0.4.2),
   commit `fa44f8698fc5eea698bc3c94d3fa8554fcfe3035`.
@@ -196,3 +255,7 @@ under the virtual environment.
   Cite Li Q, Brown JB, Huang H, Bickel PJ, “Measuring reproducibility of
   high-throughput experiments,” Annals of Applied Statistics 5(3), 2011,
   [doi:10.1214/11-AOAS466](https://doi.org/10.1214/11-AOAS466).
+
+### Citing TAFFISH
+
+Han K et al. [TAFFISH: shell-native command-level reproducibility for bioinformatics](https://doi.org/10.1093/bioinformatics/btag825). *Bioinformatics*. 2026;42(12):btag825.
