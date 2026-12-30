@@ -8,6 +8,10 @@ IDR compares two ranked peak lists to measure reproducibility between experiment
 
 **[Installation](#installation) · [Quick Start](#quick-start) · [Usage](#usage) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**
 
+## What's Included
+
+IDR 2.0.4.2 provides `idr` for comparing two ranked peak lists and producing tables and optional PNG plots. Fitting needs at least 20 merged peaks. Use distinct new output paths because IDR can truncate files before validation.
+
 ## Installation
 
 New to TAFFISH? [Install TAFFISH](https://github.com/taffish/taffish-docs/blob/main/en/quick-start.en.md#install-taffish) and prepare a supported container backend first.
