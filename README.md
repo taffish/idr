@@ -2,9 +2,14 @@
 
 IDR compares two ranked peak lists to measure reproducibility between experimental replicates.
 
-> If you use TAFFISH in your research, please [cite the TAFFISH paper](https://doi.org/10.1093/bioinformatics/btag825).
+IDR is developed by the [IDR project](https://github.com/kundajelab/idr). [TAFFISH](https://taffish.com) maintains this package and its container images.
 
-**TAFFISH Tool** · `idr` · `2.0.4.2-r1` · [Upstream](https://github.com/kundajelab/idr) · [TAFFISH Hub](https://taffish.github.io/en/apps/idr/2.0.4.2-r1/)
+> If you find TAFFISH useful in your research, please [cite our paper](https://doi.org/10.1093/bioinformatics/btag825).
+
+**TAFFISH Tool** · `idr` · `2.0.4.2-r1`
+
+📖 **Usage guide** — Explore commands and parameters on [TAFFISH Hub](https://taffish.github.io/en/apps/idr/2.0.4.2-r1/).\
+📦 **Container images** — Available on [Docker Hub](https://hub.docker.com/r/taffish/idr) and [GHCR](https://github.com/taffish/idr/pkgs/container/idr).
 
 **[Installation](#installation) · [Quick Start](#quick-start) · [Usage](#usage) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**
 
