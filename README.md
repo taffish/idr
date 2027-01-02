@@ -8,7 +8,7 @@ IDR is developed by the [IDR project](https://github.com/kundajelab/idr). [TAFFI
 
 **TAFFISH Tool** · `idr` · `2.0.4.2-r1`
 
-📖 **Usage guide** — Explore commands and parameters on [TAFFISH Hub](https://taffish.github.io/en/apps/idr/2.0.4.2-r1/).\
+📖 **Usage guide** — See how to install and use this version on [TAFFISH Hub](https://taffish.github.io/en/apps/idr/2.0.4.2-r1/).\
 📦 **Container images** — Available on [Docker Hub](https://hub.docker.com/r/taffish/idr) and [GHCR](https://github.com/taffish/idr/pkgs/container/idr).
 
 **[Installation](#installation) · [Quick Start](#quick-start) · [Usage](#usage) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**
